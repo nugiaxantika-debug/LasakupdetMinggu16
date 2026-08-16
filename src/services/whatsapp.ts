@@ -5297,10 +5297,15 @@ Link referensi: ${randomItem.link}` }, { quoted: msg });
         const url = `https://api.dicebear.com/7.x/pixel-art/png?seed=${seed}`;
         await this.sock.sendMessage(jid, { image: { url }, caption: "Ini avatar random kamu!" }, { quoted: msg });
       } else {
-        const seed1 = Math.random().toString(36).substring(7);
-        const seed2 = Math.random().toString(36).substring(7);
-        await this.sock.sendMessage(jid, { image: { url: `https://api.dicebear.com/7.x/adventurer/png?seed=${seed1}` }, caption: "Cowok" }, { quoted: msg });
-        await this.sock.sendMessage(jid, { image: { url: `https://api.dicebear.com/7.x/adventurer/png?seed=${seed2}` }, caption: "Cewek" }, { quoted: msg });
+        try {
+          const { data } = await axios.get("https://raw.githubusercontent.com/iamriz7/kopel_/main/kopel.json");
+          const randomCouple = data[Math.floor(Math.random() * data.length)];
+          await this.sock.sendMessage(jid, { image: { url: randomCouple.male }, caption: "Cowok" }, { quoted: msg });
+          await this.sock.sendMessage(jid, { image: { url: randomCouple.female }, caption: "Cewek" }, { quoted: msg });
+        } catch (e) {
+          console.error("Error fetching ppcouple:", e);
+          await this.sock.sendMessage(jid, { text: "Gagal mengambil ppcouple. Coba lagi nanti." }, { quoted: msg });
+        }
       }
     } else if (body.startsWith(".mutegc ") || body.startsWith("mutegc ")) {
       if (!isGroup) {
